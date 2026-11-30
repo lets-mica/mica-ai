@@ -39,18 +39,23 @@ import java.util.Collections;
  * <p>仅在 Pipeline 根据首字符不能确定车牌颜色时调用，对应 Python 版
  * {@code self.classifier(pad)}。
  *
+ * <p><b>标签顺序</b>对齐官方 {@code common/typedef.py} 的 {@code PLATE_TYPE_*} 常量：
+ * {@code 0 = 蓝、1 = 绿、2 = 黄}（C++ 版 {@code PlateColor} 枚举同序）。
+ * <b>预处理</b>对齐官方 {@code inference/classification.py} 的 {@code encode_images}：
+ * BGR 通道顺序、{@code /255} 归一化、张量布局 {@code [1, 3, 96, 96]}。
+ *
  * <p>线程安全：内部 ONNX session 线程安全；通常由 {@link net.dreamlu.mica.ai.plate.pipeline.PlatePipeline}
  * 单例持有。
  */
 @Slf4j
 public class PlateClassifier implements AutoCloseable {
 
-    /** 车牌颜色类型：黄色 */
-    public static final int YELLOW = 0;
-    /** 车牌颜色类型：蓝色 */
-    public static final int BLUE = 1;
-    /** 车牌颜色类型：绿色 */
-    public static final int GREEN = 2;
+    /** 车牌颜色类型：蓝色（官方 PLATE_TYPE_BLUE） */
+    public static final int BLUE = 0;
+    /** 车牌颜色类型：绿色（官方 PLATE_TYPE_GREEN） */
+    public static final int GREEN = 1;
+    /** 车牌颜色类型：黄色（官方 PLATE_TYPE_YELLOW） */
+    public static final int YELLOW = 2;
 
     private final OrtEnvironment environment;
     private final OnnxModelSession session;
@@ -77,7 +82,7 @@ public class PlateClassifier implements AutoCloseable {
      * 分类车牌颜色类型。
      *
      * @param bgr BGR 格式车牌图像
-     * @return 车牌颜色类型索引：0 黄色、1 蓝色、2 绿色
+     * @return 车牌颜色类型索引：0 蓝色、1 绿色、2 黄色
      * @throws MicaAiException 推理失败时抛出，{@link ErrorCode#INFERENCE_FAILED}
      */
     public int classify(Mat bgr) {
@@ -85,7 +90,7 @@ public class PlateClassifier implements AutoCloseable {
             Mat resized = new Mat();
             try {
                 Imgproc.resize(bgr, resized, new Size(inputSize, inputSize));
-                float[] data = PlateImageUtils.bgrHwcToRgbChwFloat(resized, 1.0f / 255f, 0f);
+                float[] data = PlateImageUtils.bgrHwcToChwFloat(resized, 1.0f / 255f, 0f);
                 long[] shape = new long[]{1, 3, inputSize, inputSize};
 
                 try (OnnxTensor tensor = OnnxTensor.createTensor(

@@ -45,6 +45,13 @@ import java.util.List;
  * <p>模型输出 15 维：{@code [x_center, y_center, w, h, obj_conf, 4 关键点(8 维), 2 类 score]}。
  * 后处理做 xywh2xyxy + {@code conf × class} + NMS + 坐标反算（letterbox 还原）。
  *
+ * <p><b>预处理</b>对齐官方 {@code inference/multitask_detect.py} 的
+ * {@code detect_pre_precessing}：letterbox 后按 {@code img[:, :, ::-1]} 换成 <b>RGB</b> 通道、
+ * {@code /255} 归一化，张量布局 {@code [1, 3, size, size]}。
+ *
+ * <p><b>NMS</b>对齐官方 {@code nms()}：单/双层不分组，同一辆车的单层框与双层框
+ * 按 IoU 互相压制，只保留得分最高的一个框（否则同一张车牌会返回两条结果）。
+ *
  * <p>线程安全：内部 ONNX session 线程安全；通常由 {@link net.dreamlu.mica.ai.plate.pipeline.PlatePipeline}
  * 单例持有。
  */
@@ -128,18 +135,15 @@ public class PlateDetector implements AutoCloseable {
 
         Mat resized = new Mat();
         Mat padded = new Mat();
-        Mat rgb = new Mat();
         try {
             Imgproc.resize(bgr, resized, new Size(newW, newH));
             Core.copyMakeBorder(resized, padded, top, size - newH - top,
                 left, size - newW - left, Core.BORDER_CONSTANT, new Scalar(0, 0, 0));
-            Imgproc.cvtColor(padded, rgb, Imgproc.COLOR_BGR2RGB);
-            float[] data = PlateImageUtils.bgrHwcToRgbChwFloat(rgb, 1.0f / 255f, 0f);
+            float[] data = PlateImageUtils.bgrHwcToRgbChwFloat(padded, 1.0f / 255f, 0f);
             return new LetterBoxResult(data, r, left, top);
         } finally {
             resized.release();
             padded.release();
-            rgb.release();
         }
     }
 
@@ -208,9 +212,6 @@ public class PlateDetector implements AutoCloseable {
         for (Detection d : boxes) {
             boolean suppressed = false;
             for (Detection k : kept) {
-                if (d.layerNum != k.layerNum) {
-                    continue;
-                }
                 if (iou(d.boundingBox, k.boundingBox) > threshold) {
                     suppressed = true;
                     break;

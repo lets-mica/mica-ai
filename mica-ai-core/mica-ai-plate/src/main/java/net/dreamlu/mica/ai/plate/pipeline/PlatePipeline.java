@@ -46,11 +46,17 @@ import java.util.*;
  * {@link PlateRecognizer} CRNN 识别（双层车牌切成上下两行各跑一次） →
  * {@link PlateClassifier} 仅在首字符无法判定颜色时调用 → 输出 {@link PlateResult}。
  *
+ * <p>判型顺序对齐官方 {@code inference/pipeline.py}：车牌号长度 ≥ 7 才判型，
+ * 先走 {@link #codeFilter(String)} 的规则判型，规则未命中再走颜色分类兜底。
+ *
  * <p>线程安全：内部 detector / recognizer / classifier 均为 stateless + ONNX session
  * 线程安全；本类自身仅含构造时冻结的不可变字段，可作为 Spring 单例 Bean 共享。
  */
 @Slf4j
 public class PlatePipeline implements AutoCloseable {
+
+	/** 触发判型的最短车牌号长度，对齐官方 {@code len(plate_code) >= 7} */
+	static final int MIN_PLATE_CODE_LENGTH = 7;
 
 	private final PlateDetector detector;
 	private final PlateRecognizer recognizer;
@@ -112,7 +118,7 @@ public class PlatePipeline implements AutoCloseable {
 		if (plateCode.indexOf('警') >= 0) {
 			return PlateType.WHITE_POLICE;
 		}
-		if (plateCode.startsWith("粤Z")) {
+		if (plateCode.contains("粤Z")) {
 			return PlateType.HONG_KONG_MACAO;
 		}
 		return PlateType.UNKNOWN;
@@ -212,26 +218,35 @@ public class PlatePipeline implements AutoCloseable {
 
 	private PlateResult buildResult(String plateCode, PlateDetector.Detection d,
 									float recConfidence, Mat alignedPad) {
-		PlateType type = codeFilter(plateCode);
-		if (type == PlateType.UNKNOWN && alignedPad != null && !alignedPad.empty()) {
-			int cls = classifier.classify(alignedPad);
-			switch (cls) {
-				case PlateClassifier.YELLOW:
-					type = d.layerNum == 1 ? PlateType.YELLOW_DOUBLE : PlateType.YELLOW_SINGLE;
-					break;
-				case PlateClassifier.BLUE:
-					type = PlateType.BLUE;
-					break;
-				case PlateClassifier.GREEN:
-					type = PlateType.GREEN;
-					break;
-				default:
-					type = PlateType.UNKNOWN;
-					break;
+		PlateType type = PlateType.UNKNOWN;
+		if (plateCode.length() >= MIN_PLATE_CODE_LENGTH) {
+			type = codeFilter(plateCode);
+			if (type == PlateType.UNKNOWN && alignedPad != null && !alignedPad.empty()) {
+				type = resolveColorType(classifier.classify(alignedPad), d.layerNum);
 			}
 		}
 		return new PlateResult(plateCode, type, d.detectionScore, recConfidence,
 			d.boundingBox, d.landmarks);
+	}
+
+	/**
+	 * 颜色分类索引 → 车牌类型，索引顺序对齐官方 {@code PLATE_TYPE_*} 常量（0 蓝 / 1 绿 / 2 黄）。
+	 *
+	 * @param colorIndex 颜色分类器输出索引
+	 * @param layerNum   车牌层级：0 单层、1 双层
+	 * @return 对应的车牌类型，索引越界时为 {@link PlateType#UNKNOWN}
+	 */
+	static PlateType resolveColorType(int colorIndex, int layerNum) {
+		switch (colorIndex) {
+			case PlateClassifier.BLUE:
+				return PlateType.BLUE;
+			case PlateClassifier.GREEN:
+				return PlateType.GREEN;
+			case PlateClassifier.YELLOW:
+				return layerNum == 1 ? PlateType.YELLOW_DOUBLE : PlateType.YELLOW_SINGLE;
+			default:
+				return PlateType.UNKNOWN;
+		}
 	}
 
 	@Override

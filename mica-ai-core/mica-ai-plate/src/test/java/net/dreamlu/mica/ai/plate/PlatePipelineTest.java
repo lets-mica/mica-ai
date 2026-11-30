@@ -18,6 +18,7 @@ package net.dreamlu.mica.ai.plate;
 import net.dreamlu.mica.ai.common.exception.MicaAiException;
 import net.dreamlu.mica.ai.plate.config.PlateConfig;
 import net.dreamlu.mica.ai.plate.model.PlateResult;
+import net.dreamlu.mica.ai.plate.model.PlateType;
 import net.dreamlu.mica.ai.plate.pipeline.PlatePipeline;
 import nu.pattern.OpenCV;
 import org.junit.jupiter.api.BeforeAll;
@@ -77,6 +78,23 @@ class PlatePipelineTest {
             PlateResult first = results.get(0);
             assertThat(first.getPlateCode()).isNotBlank();
             assertThat(first.getDetectionConfidence()).isGreaterThan(0.5f);
+        }
+    }
+
+    @Test
+    void recognizeRealImageReportsGreenPlateType() {
+        // 测试图中的车牌为绿牌（新能源），类型应判为 GREEN 而不是其它颜色
+        PlateConfig config = PlateConfig.builder()
+            .detectionModelPath(DET_PATH.toString())
+            .recognitionModelPath(REC_PATH.toString())
+            .classificationModelPath(CLS_PATH.toString())
+            .build();
+        try (PlatePipeline pipeline = PlatePipeline.create(config)) {
+            List<PlateResult> results = pipeline.recognizeBytes(loadTestImage());
+            assertThat(results).hasSize(1);
+            PlateResult first = results.get(0);
+            assertThat(first.getPlateCode()).startsWith("苏E");
+            assertThat(first.getPlateType()).isEqualTo(PlateType.GREEN);
         }
     }
 

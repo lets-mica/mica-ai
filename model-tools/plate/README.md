@@ -9,7 +9,7 @@ HyperLPR3 v20230229（Apache-2.0，可商用）中国车牌识别模型，**已�
 | `y5fu_320x_sim.onnx` | 车牌检测（YOLOv5 多任务，320 输入） |
 | `y5fu_640x_sim.onnx` | 车牌检测（YOLOv5 多任务，640 输入，大图可选） |
 | `rpv3_mdict_160_r3.onnx` | CRNN + SVTR 车牌字符识别（77 token CTC） |
-| `litemodel_cls_96x_r1.onnx` | 车牌颜色分类（3 类：黄 / 蓝 / 绿） |
+| `litemodel_cls_96x_r1.onnx` | 车牌颜色分类（3 类：蓝 / 绿 / 黄，索引 0 / 1 / 2） |
 
 - 来源：<https://github.com/szad670401/HyperLPR>（官方在线包 `20230229.zip` 解压）
 - License：Apache License 2.0，**可商用** ✅

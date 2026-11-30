@@ -20,6 +20,7 @@
 | 项 | 值 |
 |----|----|
 | 输入节点 | `input`，shape `[1, 3, 320, 320]`（640 模型为 `[1, 3, 640, 640]`），dtype `float32` |
+| 预处理 | letterbox 后换 **RGB** 通道（官方 `img[:, :, ::-1]`）+ `/255` 归一化 |
 | 输出节点 | `output`，shape `[1, 6300, 15]`（640 模型为 `[1, 25200, 15]`），dtype `float32` |
 | 输出含义 | 每行 15 维：`[cx, cy, w, h, obj_conf, 4 关键点 (8 维), 2 层分类 score]`；layer 0 = 单层车牌，layer 1 = 双层车牌 |
 
@@ -36,7 +37,18 @@
 | 项 | 值 |
 |----|----|
 | 输入节点 | `data`，shape `[1, 3, 96, 96]`，dtype `float32` |
-| 输出节点 | `output`，shape `[1, 3]`，dtype `float32`；index 0 = 黄 / 1 = 蓝 / 2 = 绿 |
+| 预处理 | **BGR** 通道（官方 `encode_images` 不换通道）+ `/255` 归一化 |
+| 输出节点 | `output`，shape `[1, 3]`，dtype `float32`；index 0 = 蓝 / 1 = 绿 / 2 = 黄 |
+
+> 颜色分类的**标签顺序**与**通道顺序**缺一不可：官方 `common/typedef.py` 的
+> `PLATE_TYPE_BLUE / GREEN / YELLOW` 即 0 / 1 / 2，官方 `inference/classification.py`
+> 的 `encode_images` 直接对 BGR 图做 `/255` + transpose，不做 BGR→RGB 交换。
+> 两者任一对错都会让蓝牌被判成黄牌 / 绿牌。
+
+> **能力边界**：颜色分类器只覆盖黄 / 蓝 / 绿三种底色（上游模型输出即 3 类）。
+> 白色警牌、黑色港澳牌**不走颜色分类器**，而是由车牌号规则判型（`WJ` 前缀 / 含「警」/
+> 含「港」「澳」「粤Z」）；只有规则未命中时才落到三选一，此时非常规底色会被归到
+> 「黄 / 蓝 / 绿」之一 —— 与上游 HyperLPR3 行为一致。
 
 ## 2. 核心组件
 
@@ -66,7 +78,7 @@ Path / Bytes / Mat
    │  单层牌                       整图识别一次
    ├─ [PlateRecognizer]           CTC 解码 → plateCode + confidence
    ├─ [PlatePipeline.codeFilter]  车牌号规则判型（WJ / 8 位 / 学 / 港澳 / 警 / 粤Z）
-   │   └─ UNKNOWN 时 → [PlateClassifier] 颜色分类兜底（黄/蓝/绿，双层 → YELLOW_DOUBLE）
+   │   └─ UNKNOWN 时 → [PlateClassifier] 颜色分类兜底（蓝/绿/黄，双层 → YELLOW_DOUBLE）
    ▼
 List<PlateResult>
 ```
@@ -93,15 +105,17 @@ List<PlateResult>
 
 ### 判型规则（codeFilter，对齐 Python `code_filter`）
 
-按顺序命中即返回：
+车牌号长度 ≥ 7 才判型（对齐官方 `len(plate_code) >= 7`）；先按顺序命中即返回：
 
 1. `WJ` 开头 → `WHITE_POLICE`
 2. 长度 = 8 → `GREEN`
 3. 含 `学` → `BLUE`
 4. 含 `港` / `澳` → `HONG_KONG_MACAO`
 5. 含 `警` → `WHITE_POLICE`
-6. `粤Z` 开头 → `HONG_KONG_MACAO`
-7. 其余 → `UNKNOWN` → 颜色分类器兜底（黄/蓝/绿，双层牌 → `YELLOW_DOUBLE`）
+6. 含 `粤Z` → `HONG_KONG_MACAO`
+7. 其余 → `UNKNOWN` → 颜色分类器兜底（蓝/绿/黄，双层牌 → `YELLOW_DOUBLE`）
+
+颜色分类器输出的索引按官方 `PLATE_TYPE_*` 解析：**0 → 蓝、1 → 绿、2 → 黄**。
 
 ## 4. 快速开始
 
@@ -190,3 +204,4 @@ public class DemoController {
 
 - 代码：Apache License 2.0
 - 模型：HyperLPR3 v20230229，[Apache License 2.0](https://github.com/szad670401/HyperLPR/blob/master/LICENSE)，**可商用** ✅
+- 测试素材：`src/test/resources/images/` 下的车牌裁剪图（`plate_blue_*` / `plate_green_*` / `plate_yellow_*`）与实拍图取自 HyperLPR3 上游 `resource/images/`，同为 Apache License 2.0
