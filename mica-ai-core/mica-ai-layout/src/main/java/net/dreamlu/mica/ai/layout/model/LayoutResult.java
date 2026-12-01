@@ -29,7 +29,7 @@ import java.util.List;
  * （已反 letterbox、已过滤、已 clip）；{@code score} 为该类的置信度。
  *
  * <p>{@code readingOrder} 对齐 PaddleX {@code order} 字段语义：
- * <b>从 1 开始</b>顺序编号，且 {@link LayoutLabel#isSkipOrder() 跳过类}
+ * <b>从 1 开始</b>顺序编号，且 {@code LayoutLabel.isSkipOrder()} 跳过类
  * （页眉页脚 / 图片 / 表格 / 图标题等 11 类）**不占用编号**、固定为
  * {@link #NO_READING_ORDER}。
  */

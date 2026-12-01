@@ -28,7 +28,7 @@ import net.dreamlu.mica.ai.detect.model.SliceMergeStrategy;
  * <p>本配置**委托** {@link DetectConfig}，不重复声明模型路径、阈值等检测参数 ——
  * 切片推理只是「在整图检测之上加一层切片编排」。
  *
- * <p><b>切片边长不是配置项</b>：它恒等于 {@link DetectConfig#getInputSize()}
+ * <p><b>切片边长不是配置项</b>：它恒等于 {@code DetectConfig.getInputSize()}
  * （模型张量边长）。模型输入尺寸固定，切片边长若更小，letterbox 会把切片放大，
  * 小目标优势归零；若更大则浪费算力且超出模型输入。
  *

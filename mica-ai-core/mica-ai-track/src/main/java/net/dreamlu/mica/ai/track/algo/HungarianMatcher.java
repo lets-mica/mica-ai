@@ -40,7 +40,7 @@ import java.util.List;
  * </ol>
  *
  * <p>贪心匈牙利在目标跟踪场景下与 Jonker-Volgenant O(n³) 的精确解
- * 效果几乎一致（n 通常 < 50），但实现简单得多。
+ * 效果几乎一致（n 通常 &lt; 50），但实现简单得多。
  */
 public class HungarianMatcher {
 

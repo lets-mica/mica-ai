@@ -32,7 +32,7 @@ package net.dreamlu.mica.ai.face.config;
  *
  * <p>注意：策略对 {@code probe} 与 {@code reference} 两张图<b>同时生效</b>。
  *
- * <p>由 {@link ModelConfig#getMultiFaceStrategy()} 配置，Starter 场景对应
+ * <p>由 {@link ModelConfig} 的 {@code multiFaceStrategy} 配置，Starter 场景对应
  * {@code mica.ai.face.verify.strategy}。
  */
 public enum MultiFaceStrategy {

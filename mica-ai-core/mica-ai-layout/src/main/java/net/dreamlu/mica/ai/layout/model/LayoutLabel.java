@@ -32,7 +32,7 @@ import java.util.Set;
  *
  * <p>V2 与 V3 共享同一套 25 类字典，差异仅在 V3 多了 Pointer Network 算 reading order。
  *
- * <p>{@link #isSkipOrder()} 对齐 PaddleX {@code LayoutAnalysisProcess} 的
+ * <p>{@code isSkipOrder()} 对齐 PaddleX {@code LayoutAnalysisProcess} 的
  * {@code SKIP_ORDER_LABELS} 默认名单（11 类）：这些标签**不参与阅读顺序编号**。
  * 需要与 PaddleX 的 {@code order} 字段逐值一致时按此名单过滤，
  * 或通过 {@code LayoutConfig.skipOrderLabels} 整体覆盖。

@@ -42,7 +42,7 @@ import java.util.List;
  *   <li><b>定位人脸</b>——{@code mica-ai-face} 的 YuNet 检人脸，多脸取面积最大的一张</li>
  *   <li><b>质量评估</b>——{@code mica-ai-face} 的 eDifFIQA 评估人脸质量，
  *       分数始终回填到结果里；是否因质量不达标而拒绝出片，由
- *       {@link IdPhotoOptions#isQualityGate()} 决定（默认不拦截）</li>
+ *       {@code IdPhotoOptions.isQualityGate()} 决定（默认不拦截）</li>
  *   <li><b>抠像</b>——{@code mica-ai-matting}（U²-Net）或 {@code mica-ai-humanseg} 出人像掩码，
  *       合成到纯色底</li>
  *   <li><b>按规格裁剪</b>——按证件照通用规范摆放头部：头顶留白 7%、头高占比 75%、

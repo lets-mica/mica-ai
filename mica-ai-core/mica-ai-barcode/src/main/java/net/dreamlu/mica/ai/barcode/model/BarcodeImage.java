@@ -23,7 +23,7 @@ import java.util.Arrays;
 /**
  * 解码输入：一张 JVM 内存里的 ARGB 像素图（无 {@code Mat}、无 {@code BufferedImage} 类型泄漏）。
  *
- * <p>像素数组是<b>只读约定</b>：构造时会复制入参，但 {@link #getArgb()} 返回内部数组以避免
+ * <p>像素数组是<b>只读约定</b>：构造时会复制入参，但 {@code getArgb()} 返回内部数组以避免
  * 解码链反复拷贝大图；调用方不得修改其内容。所有工厂方法都做长度与尺寸校验，非法输入立即抛
  * {@link IllegalArgumentException}。
  *

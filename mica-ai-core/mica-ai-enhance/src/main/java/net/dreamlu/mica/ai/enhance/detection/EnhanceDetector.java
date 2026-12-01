@@ -53,7 +53,7 @@ import java.util.Map;
  * </ul>
  *
  * <p>⚠️ 输入是动态尺寸，因此不做「配置宽高 == 模型宽高」校验；改为在每次推理后校验
- * 「输出宽高 == 输入宽高 × {@link EnhanceConfig#getScale()}」，模型与 {@code scale}
+ * 「输出宽高 == 输入宽高 × {@code EnhanceConfig.getScale()}」，模型与 {@code scale}
  * 不匹配时快速失败。
  *
  * <p>线程安全：ONNX session 线程安全，每次推理新建 1 个 {@code OnnxTensor}；

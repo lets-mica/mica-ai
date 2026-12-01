@@ -38,7 +38,7 @@ import java.util.Objects;
 /**
  * 图像超分门面（Real-ESRGAN realesr-general-x4v3）。
  *
- * <p>大图按 {@link EnhanceConfig#getTileSize()} 切 tile 推理：每个 tile 在四周多取
+ * <p>大图按 {@code EnhanceConfig.getTileSize()} 切 tile 推理：每个 tile 在四周多取
  * {@code tileOverlap / 2} 像素上下文、只回写自己的核心区域，从而在不受内存爆炸影响的同时
  * 消除拼接接缝。图像本身不超过一个 tile 时整图推理。
  *

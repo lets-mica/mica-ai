@@ -20,7 +20,7 @@ import lombok.Getter;
 /**
  * 证件照一键生成的结果。
  *
- * <p>开启质量门控且质量不达标时 {@link #isPassed()} 为 false、{@link #getOutputPng()} 为 null，
+ * <p>开启质量门控且质量不达标时 {@code isPassed()} 为 false、{@code getOutputPng()} 为 null，
  * 但人脸框与质量分仍然回填，方便调用方告诉用户「哪里不行」；
  * 门控关闭时质量分照常评估回填，只是不拦截出片。
  *

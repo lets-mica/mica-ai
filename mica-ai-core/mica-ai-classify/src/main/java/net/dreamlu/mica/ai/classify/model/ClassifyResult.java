@@ -25,7 +25,7 @@ import java.util.List;
 /**
  * 图像分类结果。
  *
- * <p>{@link #getTopK()} 按概率降序给出前 K 项；{@link #getScores()} 保留<b>原始索引顺序</b>
+ * <p>{@code getTopK()} 按概率降序给出前 K 项；{@code getScores()} 保留<b>原始索引顺序</b>
  * 的全部概率，便于多标签场景（如 {@code table_attribute}）按属性名直接取值。
  *
  * <p>本结果不持有任何 OpenCV {@code Mat}（不持有原生内存），因此<b>无需 close</b>，

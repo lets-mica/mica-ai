@@ -36,7 +36,7 @@ public class FaceQualityResult {
 	/**
 	 * 人脸质量是否通过预设阈值。
 	 *
-	 * @param threshold 判定阈值，与 {@link FaceQualityConfig#getThreshold()} 一致
+	 * @param threshold 判定阈值，与 {@link FaceQualityConfig} 的 {@code threshold} 一致
 	 * @return {@code score >= threshold} 时 {@code true}
 	 */
 	public boolean passed(float threshold) {

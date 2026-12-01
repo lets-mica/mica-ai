@@ -25,7 +25,7 @@ import java.util.List;
 /**
  * 文档角点检测结果。
  *
- * <p>{@link #getCorners()} 固定 4 个点，顺序与上游 DocAligner 一致且已实测确认：
+ * <p>{@code getCorners()} 固定 4 个点，顺序与上游 DocAligner 一致且已实测确认：
  * <b>左上 → 右上 → 右下 → 左下</b>（即 "Z" 字形顺序，逆时针绕行）。
  */
 @Getter

@@ -39,7 +39,7 @@ import java.util.Map;
  * eDifFIQA(T) 人脸质量评估门面。
  *
  * <p>吃对齐后的 112×112 BGR Mat（直接复用 {@code FaceAligner.align} 输出），
- * 推理输出一个 float32 quality score（越高越好；LFW 普遍 > 0.5，XQLFW 显著更低）。
+ * 推理输出一个 float32 quality score（越高越好；LFW 普遍 &gt; 0.5，XQLFW 显著更低）。
  *
  * <pre>{@code
  * try (FaceQualityAssessor assessor = FaceQualityAssessor.create(
